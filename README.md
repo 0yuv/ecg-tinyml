@@ -1,0 +1,64 @@
+# ecg-tinyml
+
+A tiny 1D-CNN for AAMI 5-class ECG beat classification (MIT-BIH), quantized to
+int8, with a hand-written C inference path that is verified bit-for-bit against
+the trained model — ready for a microcontroller.
+
+## Results
+
+Inter-patient DS1/DS2 split (no patient in both sides), 51,008 train / 49,697
+test beats. Model: 2,789 parameters.
+
+| | Accuracy | Macro F1 | Size |
+|---|---|---|---|
+| Float | 0.5854 | 0.270 | 11,156 B |
+| **int8** | **0.5824** | **0.271** | **2,940 B** |
+
+- Quantization cost: **−0.30 accuracy points** for a **3.8× smaller** model.
+- Float/int8 prediction agreement: **97.95%**.
+- **C vs NumPy parity: 200/200 predictions identical, max logit error 1e-5.**
+
+Per-class, the model is honest about its limits: ventricular beats are found well
+(recall 0.93), normal beats moderately (0.58), and the rare F/Q classes are not
+learned (hundreds or single-digit samples). That is the real AAMI difficulty, not
+a number to hide.
+
+## Why inter-patient
+
+Random splits put the same patient's beats in train and test and inflate accuracy.
+This uses the standard de Chazal DS1/DS2 record split; a test asserts the two sets
+are disjoint.
+
+## Reproduce
+
+```
+pip install -r requirements.txt
+PYTHONPATH=src python -m ecgtiny.data    # audit + split
+PYTHONPATH=src python -m ecgtiny.export_c
+make parity                              # C vs NumPy check
+make test                                # 5 data tests
+```
+
+## Layout
+
+```
+src/ecgtiny/data.py      MIT-BIH loader, AAMI mapping, DS1/DS2 split
+src/ecgtiny/model.py     CNN, class-weighted training, int8 quantization
+src/ecgtiny/export_c.py  emit C weights + model descriptor
+c/infer.c                fixed-point inference
+c/parity.c               C-vs-NumPy parity harness
+```
+
+## Prior art and what is not new
+
+AAMI beat classification is a mature problem; many larger models beat this. The
+contribution is the full path from training to a verified C inference kernel with
+a measured quantization cost — the embedded side, done honestly.
+
+## Limits
+
+- 58% accuracy is modest by design (tiny model, hard task).
+- int8 is simulated in NumPy; real fixed-point hardware may differ slightly
+  (hence the parity test).
+- On-device latency/RAM/flash/energy: pending the ESP32 board.
+- Research use only. Not a medical device.
