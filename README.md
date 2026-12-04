@@ -2,7 +2,7 @@
 
 A tiny 1D-CNN for AAMI 5-class ECG beat classification (MIT-BIH), quantized to
 int8, with a hand-written C inference path that is verified bit-for-bit against
-the trained model — ready for a microcontroller.
+the trained model, ready for a microcontroller.
 
 ## Results
 
@@ -53,7 +53,26 @@ c/parity.c               C-vs-NumPy parity harness
 
 AAMI beat classification is a mature problem; many larger models beat this. The
 contribution is the full path from training to a verified C inference kernel with
-a measured quantization cost — the embedded side, done honestly.
+a measured quantization cost, the embedded side, done honestly.
+
+## Why this matters, in plain terms
+
+A heart rhythm monitor usually means a phone or a server. Imagine instead a chip the
+size of a fingernail that reads the heart's electrical signal and flags an abnormal
+beat on the spot, with no network and no cloud.
+
+The obstacle is memory. Even a small neural network is too big for a cheap
+microcontroller until you shrink it. This project shrinks one to about three
+kilobytes, which fits comfortably, and then checks that the shrunk version still
+gives the same answers as the original. It does, on every one of 200 test beats.
+
+The honest part: this classifier is not very accurate overall, about 58 percent
+across five beat types, because two of those types are rare and hard. It catches
+ventricular beats well (93 percent) and barely learns the rarest ones. That is the
+real difficulty of the problem, and reporting it is more useful than hiding it.
+
+What it does not do: it is a research demonstration, not a medical device, and the
+on-chip speed and power numbers come later, once the hardware is in hand.
 
 ## Limits
 
