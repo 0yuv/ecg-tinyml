@@ -55,6 +55,18 @@ AAMI beat classification is a mature problem; many larger models beat this. The
 contribution is the full path from training to a verified C inference kernel with
 a measured quantization cost, the embedded side, done honestly.
 
+## Pipeline
+
+This is stage two of a two-stage ECG pipeline, both sized for the same
+microcontroller.
+
+1. **Find the beat**. [qrs-silicon](https://github.com/0yuv/qrs-silicon) locates
+   each heartbeat as a circuit, from algorithm down to 18,133 logic gates.
+2. **Name the beat** (this repo). The int8 classifier above takes the detected
+   beat and labels it into the AAMI five classes.
+
+Watch both run on real data: [ECG Pipeline Space](https://huggingface.co/spaces/0yuv/ecg-pipeline).
+
 ## Why this matters, in plain terms
 
 A heart rhythm monitor usually means a phone or a server. Imagine instead a chip the
