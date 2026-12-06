@@ -41,7 +41,7 @@ are disjoint.
 [qrs-silicon](https://github.com/0yuv/qrs-silicon) locates each heartbeat as
 synthesizable RTL for the same microcontroller class, then this classifier labels the
 detected beat. Both run live on real data in the
-[ECG Space](https://huggingface.co/spaces/0yuv/ecg-pipeline).
+[ECG Space](https://huggingface.co/spaces/0yuv/ecg-silicon).
 
 ## Reproduce
 
