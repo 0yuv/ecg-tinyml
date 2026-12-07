@@ -1,6 +1,6 @@
 """Small 1D-CNN for AAMI 5-class ECG beat classification, plus int8 quantization.
 
-The model is deliberately tiny (~15k params) so int8 inference fits comfortably on
+The model is deliberately tiny (2,789 params) so int8 inference fits comfortably on
 an ESP32. Two artifacts come out of training:
 
   model.float.pt   - the trained float model
