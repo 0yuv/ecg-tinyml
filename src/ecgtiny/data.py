@@ -56,12 +56,14 @@ def load_record(rec_id: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     beats: (n_beats, WINDOW_BEFORE + WINDOW_AFTER) float32 from lead 0 (MLII)
     labels: (n_beats,) int class index
     """
-    try:
-        rec = wfdb.rdrecord(str(DATA_ROOT / rec_id), channels=[0])
-    except (FileNotFoundError, OSError):
+    local = DATA_ROOT / rec_id
+    if local.exists():
+        rec = wfdb.rdrecord(str(local), channels=[0])
+        ann = wfdb.rdann(str(local), "atr")
+    else:
         # No local copy: let wfdb fetch the record from PhysioNet (open access).
         rec = wfdb.rdrecord(rec_id, pn_dir="mitdb", channels=[0])
-    ann = wfdb.rdann(str(DATA_ROOT / rec_id), "atr")
+        ann = wfdb.rdann(rec_id, "atr", pn_dir="mitdb")
     sig = rec.p_signal[:, 0].astype(np.float32)
     width = WINDOW_BEFORE + WINDOW_AFTER
 
